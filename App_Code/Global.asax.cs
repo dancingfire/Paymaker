@@ -79,8 +79,12 @@ namespace Paymaker {
             //A 404 (missing file/page) is never an application bug worth alerting on - it's either a
             //stale internal/external link or one of the constant automated scans probing for well-known
             //CVE paths (SharePoint, WordPress, etc.) that simply don't exist in this app.
+            //A 400 is ASP.NET's built-in request validation (HttpRequest.ValidateInputIfRequiredByConfig)
+            //rejecting an oversized or malformed URL before any application code runs - again, scanner/
+            //fuzzer traffic being correctly blocked, not a Paymaker bug. Nothing in this app deliberately
+            //throws a 400, so any HttpException with that code came from this validation layer.
             HttpException httpException = exception as HttpException;
-            if (httpException != null && httpException.GetHttpCode() == 404)
+            if (httpException != null && (httpException.GetHttpCode() == 404 || httpException.GetHttpCode() == 400))
                 return;
 
             SentrySdk.ConfigureScope(scope => {
