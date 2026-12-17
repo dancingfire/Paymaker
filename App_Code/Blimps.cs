@@ -1152,7 +1152,7 @@ public class iContactCategory {
         updateContactCounts();
     }
 
-    private static void updateContactCounts() {
+    public static void updateContactCounts() {
         //Insert the current month value
         DB.runNonQuery(@"
             INSERT INTO bdAGENTCONTACTCOUNT(USERID, MONTHDATE)

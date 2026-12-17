@@ -34,6 +34,13 @@
            <asp:Button ID="btnAppraisal" runat="server" Text="Process appraisals" OnClick="btnProcessAppraisal_Click"  />
             <br />
             <br />
+            <h4>New BoxDice fetch (GraphQL, cursor based)</h4>
+            <asp:Button ID="btnFetchAll" runat="server" Text="Fetch all (new)" CssClass="btn btn-primary" OnClick="btnFetchAll_Click" />
+            <asp:DropDownList ID="ddlFetchTable" runat="server" />
+            <asp:Button ID="btnFetchOne" runat="server" Text="Fetch table" OnClick="btnFetchOne_Click" />
+            <asp:Button ID="btnFetchReset" runat="server" Text="Reset cursor (table, or all if none chosen)" OnClick="btnFetchReset_Click" OnClientClick="return confirm('The next fetch will reload this table from the beginning. Continue?');" />
+            <br />
+            <br />
             <asp:Button ID="btnViewReport" runat="server" Text="View API history" OnClientClick="window.open('../reports/apilog_detail.aspx'); return false;" />
             <div id='dOutput' runat="server" />
         </div>

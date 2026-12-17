@@ -11,9 +11,47 @@ namespace Paymaker {
         protected System.Web.UI.WebControls.Button Button2;
 
         protected void Page_Load(object sender, System.EventArgs e) {
+            if (!IsPostBack) {
+                ddlFetchTable.Items.Add(new System.Web.UI.WebControls.ListItem("(all tables)", ""));
+                foreach (BDTableDef t in BDTables.getAll())
+                    ddlFetchTable.Items.Add(new System.Web.UI.WebControls.ListItem(t.Name, t.Name));
+            }
             bool blnRun = Valid.getBoolean("blnRunAuto", false);
             if (blnRun) {
                 importAll();
+            }
+            // Automation hook for the new fetch: import.aspx?blnRunFetch=true
+            if (Valid.getBoolean("blnRunFetch", false)) {
+                runFetch(null, true);
+            }
+        }
+
+        protected void btnFetchAll_Click(object sender, EventArgs e) {
+            runFetch(null, true);
+        }
+
+        protected void btnFetchOne_Click(object sender, EventArgs e) {
+            if (ddlFetchTable.SelectedValue == "")
+                runFetch(null, false);
+            else
+                runFetch(new string[] { ddlFetchTable.SelectedValue }, false);
+        }
+
+        protected void btnFetchReset_Click(object sender, EventArgs e) {
+            BDFetchProcess.resetCursor(ddlFetchTable.SelectedValue);
+            dOutput.InnerHtml = "Cursor reset for " + (ddlFetchTable.SelectedValue == "" ? "all tables" : Server.HtmlEncode(ddlFetchTable.SelectedValue));
+        }
+
+        /// <summary>
+        /// Runs the new GraphQL fetch. blnProcess = also stamp LASTUPDATE and process the sales like the old "Import all"
+        /// </summary>
+        private void runFetch(string[] Names, bool blnProcess) {
+            Server.ScriptTimeout = 3600;
+            try {
+                string szResult = (blnProcess && Names == null) ? BDFetchProcess.runFull(true) : BDFetchProcess.run(Names, 0);
+                dOutput.InnerHtml = "<pre>" + Server.HtmlEncode(szResult) + "</pre>";
+            } catch (Exception ex) {
+                dOutput.InnerHtml = "<pre>Fetch failed: " + Server.HtmlEncode(ex.Message) + "</pre>";
             }
         }
 
